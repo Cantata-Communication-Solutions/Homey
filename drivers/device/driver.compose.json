@@ -1,0 +1,45 @@
+{
+    "name": { "en": "Haptique Device" },
+    "class": "other",
+    "capabilities": [],
+    "settings": [
+      {
+        "id": "device_id",
+        "type": "text",
+        "label": { "en": "Remote ID" },
+        "value": ""
+      },
+      {
+        "id": "device_name",
+        "type": "text",
+        "label": { "en": "Device Name" },
+        "value": ""
+      }
+    ],
+    "pair": [
+      {
+        "id": "list_devices",
+        "template": "list_devices",
+        "navigation": { "next": "add_devices" }
+      },
+      {
+        "id": "add_devices",
+        "template": "add_devices"
+      }
+    ],
+    "flow": {
+      "actions": [
+        {
+          "id": "trigger_command",
+          "title": { "en": "Send Command" },
+          "args": [
+            {
+              "name": "command_name",
+              "type": "text",
+              "title": { "en": "Command Name" }
+            }
+          ]
+        }
+      ]
+    }
+  }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head>
+    <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  </head>
+  <body>
+
+    <h1 data-i18n="settings.title">MQTT Configuration</h1>
+    <p>Configure your MQTT Broker once for all Haptique devices.</p>
+
+    <fieldset>
+        <legend>Broker Details</legend>
+        
+        <div class="field row">
+            <label for="mqtt_host">Broker IP Address</label>
+            <input id="mqtt_host" type="text" placeholder="192.168.x.x" />
+        </div>
+
+        <div class="field row">
+            <label for="mqtt_port">Port</label>
+            <input id="mqtt_port" type="number" value="1883" />
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Authentication (Optional)</legend>
+
+        <div class="field row">
+            <label for="mqtt_user">Username</label>
+            <input id="mqtt_user" type="text" value="" />
+        </div>
+
+        <div class="field row">
+            <label for="mqtt_pass">Password</label>
+            <input id="mqtt_pass" type="password" value="" />
+        </div>
+    </fieldset>
+
+    <button id="save" class="button">Save Settings</button>
+    <p id="status" style="color: green; display: none;">Saved!</p>
+
+    <script type="text/javascript">
+      function onHomeyReady(Homey) {
+        
+        // 1. Load existing settings
+        Homey.get('mqtt_host', (err, value) => { if(value) document.getElementById('mqtt_host').value = value; });
+        Homey.get('mqtt_port', (err, value) => { if(value) document.getElementById('mqtt_port').value = value; });
+        Homey.get('mqtt_user', (err, value) => { if(value) document.getElementById('mqtt_user').value = value; });
+        Homey.get('mqtt_pass', (err, value) => { if(value) document.getElementById('mqtt_pass').value = value; });
+
+        // 2. Save on click
+        document.getElementById('save').addEventListener('click', function() {
+            Homey.set('mqtt_host', document.getElementById('mqtt_host').value);
+            Homey.set('mqtt_port', document.getElementById('mqtt_port').value);
+            Homey.set('mqtt_user', document.getElementById('mqtt_user').value);
+            Homey.set('mqtt_pass', document.getElementById('mqtt_pass').value);
+            
+            // Show feedback
+            const status = document.getElementById('status');
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 2000);
+        });
+
+        Homey.ready();
+      }
+    </script>
+  </body>
+</html>
+

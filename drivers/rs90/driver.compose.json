@@ -1,0 +1,46 @@
+{
+  "id": "rs90",
+  "name": {
+    "en": "Haptique RS90"
+  },
+  "class": "remote",
+  "capabilities": [
+    "measure_battery"
+  ],
+  "energy": {
+    "batteries": [
+      "INTERNAL"
+    ]
+  },
+  "mobile": {
+    "components": [
+      {
+        "id": "icon",
+        "capabilities": []
+      },
+      {
+        "id": "sensor",
+        "capabilities": [
+          "measure_battery"
+        ]
+      }
+    ]
+  },
+  "images": {
+    "large": "/drivers/rs90/assets/images/large.png",
+    "small": "/drivers/rs90/assets/images/small.png"
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}
