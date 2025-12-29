@@ -1,6 +1,6 @@
 {
-  "id": "com.haptique.homey",
-  "version": "1.3.3",
+  "id": "com.haptique.rs90",
+  "version": "1.4.0",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "author": {
@@ -11,7 +11,7 @@
     "en": "Haptique"
   },
   "description": {
-    "en": "Control Haptique Remotes & Macros"
+    "en": "Haptique RS90 - True universal remote controller."
   },
   "category": [
     "appliances"
@@ -58,6 +58,7 @@
       "name": {
         "en": "Haptique RS90"
       },
+      "icon": "/drivers/rs90/assets/icon.svg",
       "class": "remote",
       "capabilities": [
         "measure_battery"
@@ -109,6 +110,7 @@
       "name": {
         "en": "Macros"
       },
+      "icon": "/drivers/haptique_macro/assets/icon.svg",
       "class": "button",
       "capabilities": [
         "onoff"
@@ -152,6 +154,7 @@
       "name": {
         "en": "Devices"
       },
+      "icon": "/drivers/device/assets/icon.svg",
       "class": "other",
       "capabilities": [
         "onoff",
@@ -163,8 +166,8 @@
         "command_picker"
       ],
       "images": {
-        "large": "/drivers/device/images/large.png",
-        "small": "/drivers/device/images/small.png"
+        "large": "/drivers/device/assets/images/large.png",
+        "small": "/drivers/device/assets/images/small.png"
       },
       "capabilitiesOptions": {
         "onoff": {
@@ -295,6 +298,9 @@
         "id": "trigger_command",
         "title": {
           "en": "Send Command"
+        },
+        "titleFormatted": {
+          "en": "Send [[command_name]]"
         },
         "args": [
           {
