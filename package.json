@@ -1,5 +1,5 @@
 {
-  "name": "com.haptique.homey",
+  "name": "com.haptique.rs90",
   "version": "1.0.1",
   "description": "Homey App for Haptique RS90 Universal Remote",
   "main": "app.js",

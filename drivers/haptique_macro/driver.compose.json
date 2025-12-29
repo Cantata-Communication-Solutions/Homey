@@ -3,6 +3,7 @@
     "name": {
       "en": "Haptique Macro"
     },
+    "icon": "/drivers/haptique_macro/assets/icon.svg",
     "class": "button",
     "capabilities": [
       "onoff"

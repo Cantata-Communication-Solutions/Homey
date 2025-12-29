@@ -3,6 +3,7 @@
   "name": {
     "en": "Haptique RS90"
   },
+  "icon": "/drivers/rs90/assets/icon.svg",
   "class": "remote",
   "capabilities": [
     "measure_battery"

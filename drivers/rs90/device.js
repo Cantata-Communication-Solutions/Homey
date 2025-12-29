@@ -10,8 +10,16 @@ class MacroDevice extends Device {
     this.pollingInterval = null;
     this.statusInterval = null;
     this.lastSeenAt = null;
+    this.OFFLINE_THRESHOLD_MS = 20 * 60 * 1000; // 20 minutes without contact -> offline
     this.lastOnlineState = null;
-    this.OFFLINE_THRESHOLD_MS = 20 * 60 * 1000; // 20 minutes
+
+    // Keep capabilities aligned with the new sensor-only behavior
+    if (this.hasCapability('onoff')) {
+        await this.removeCapability('onoff').catch(err => this.error('Failed to remove on/off capability', err));
+    }
+    if (!this.hasCapability('alarm_generic')) {
+        await this.addCapability('alarm_generic').catch(err => this.error('Failed to add offline status capability', err));
+    }
     
     // 1. LISTEN TO EVERYTHING (Wildcard)
     try {
@@ -23,7 +31,7 @@ class MacroDevice extends Device {
     // 2. POLL (Keep poking the device to talk)
     this.startBatteryPolling();
 
-    // 3. STATUS MONITOR
+    // 3. STATUS WATCHDOG (Online/offline)
     this.startStatusMonitoring();
   }
 
@@ -82,22 +90,19 @@ class MacroDevice extends Device {
           this.log(`Received on ${topic}: "${msgString}"`);
           this.lastSeenAt = Date.now();
 
-          // Handle explicit status topic (online/offline)
+          // Explicit status topic: Haptique/<id>/status with "online"/"offline"
           if (topic.endsWith('/status')) {
               const normalized = msgString.trim().replace(/^['"]+|['"]+$/g, '').toLowerCase();
+
               if (normalized === 'online') {
-                  this.log('[STATUS] Parsed ONLINE');
-                  this.updateOnlineState(true, true); // force update
+                  this.updateOnlineState(true);
               } else if (normalized === 'offline') {
-                  this.log('[STATUS] Parsed OFFLINE');
-                  this.updateOnlineState(false, true); // force update
-              } else {
-                  this.log(`[STATUS] Ignored payload: ${normalized}`);
+                  this.updateOnlineState(false);
               }
               return;
           }
 
-          // Any message counts as seen
+          // Any traffic counts as seen; keeps watchdog happy
           this.updateOnlineState(true);
 
           // 1. IGNORE NOISE: We only care if topic has "battery"
@@ -124,7 +129,6 @@ class MacroDevice extends Device {
           await this.updateWildcardSubscription();
           this.startBatteryPolling();
           this.lastSeenAt = null;
-          this.lastOnlineState = null;
           this.updateOnlineState(false);
       }
   }
@@ -140,30 +144,34 @@ class MacroDevice extends Device {
   startStatusMonitoring() {
       if (this.statusInterval) clearInterval(this.statusInterval);
 
+      // Default to offline until we hear from the device
+      this.updateOnlineState(false);
+
       this.statusInterval = setInterval(() => {
           if (!this.lastSeenAt) {
-              this.log('[WATCHDOG] No messages received yet; status unchanged');
+              this.updateOnlineState(false);
               return;
           }
-          const ageMs = Date.now() - this.lastSeenAt;
-          const isOnline = ageMs < this.OFFLINE_THRESHOLD_MS;
-          if (!isOnline) {
-              this.log(`[WATCHDOG] Last message ${Math.round(ageMs / 1000)}s ago; marking offline`);
-          }
+
+          const isOnline = Date.now() - this.lastSeenAt < this.OFFLINE_THRESHOLD_MS;
           this.updateOnlineState(isOnline);
-      }, 60 * 1000); // every minute
+      }, 60 * 1000); // check once a minute
   }
 
-  updateOnlineState(isOnline, force = false) {
-      if (!force && this.lastOnlineState === isOnline) return;
+  updateOnlineState(isOnline) {
+      // Represent offline status using a generic alarm capability
+      if (!this.hasCapability('alarm_generic')) return;
+      if (this.lastOnlineState === isOnline) return;
       this.lastOnlineState = isOnline;
 
-      this.log(`[ONLINE] Transition -> ${isOnline ? 'ONLINE (green dot)' : 'OFFLINE (grey)'}${force ? ' [forced]' : ''}`);
+      // Flip the offline alarm capability
+      this.setCapabilityValue('alarm_generic', !isOnline).catch(this.error);
 
+      // Reflect availability in Homey UI (green dot when online)
       if (isOnline) {
           this.setAvailable().catch(this.error);
       } else {
-          this.setUnavailable('Device offline').catch(this.error);
+          this.setUnavailable(this.homey.__('Device offline')).catch(this.error);
       }
   }
 

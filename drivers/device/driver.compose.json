@@ -1,5 +1,6 @@
 {
     "name": { "en": "Haptique Device" },
+    "icon": "/drivers/device/assets/icon.svg",
     "class": "other",
     "capabilities": [],
     "settings": [

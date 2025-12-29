@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: none;
+        stroke: #231f20;
+        stroke-miterlimit: 10;
+        stroke-width: 40px;
+      }
+    </style>
+  </defs>
+  <polygon class="cls-1" points="607.76 137.51 392.24 137.51 284.48 230.83 392.24 324.15 607.76 324.15 715.52 230.83 607.76 137.51"/>
+  <polygon class="cls-1" points="319.63 536.3 140.26 536.3 50.58 613.97 140.26 691.63 319.63 691.63 409.31 613.97 319.63 536.3"/>
+  <polygon class="cls-1" points="859.69 534.96 678.78 534.96 588.32 613.29 678.78 691.63 859.69 691.63 950.15 613.29 859.69 534.96"/>
+  <polyline class="cls-1" points="282.62 230.83 229.94 230.83 229.94 534.96"/>
+  <polyline class="cls-1" points="715.52 230.83 769.24 230.83 769.24 534.96"/>
+  <polyline class="cls-1" points="500 230.83 570.87 230.83 440.61 230.83"/>
+</svg>
