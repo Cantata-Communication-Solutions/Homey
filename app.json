@@ -1,6 +1,6 @@
 {
   "id": "com.haptique.rs90",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "author": {
@@ -118,6 +118,20 @@
       "images": {
         "large": "/drivers/haptique_macro/assets/images/large.png",
         "small": "/drivers/haptique_macro/assets/images/small.png"
+      },
+      "mobile": {
+        "components": [
+          {
+            "id": "icon",
+            "capabilities": []
+          },
+          {
+            "id": "toggle",
+            "capabilities": [
+              "onoff"
+            ]
+          }
+        ]
       },
       "settings": [
         {

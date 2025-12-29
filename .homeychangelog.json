@@ -16,5 +16,8 @@
   },
   "1.4.0": {
     "en": "fixed images and icons"
+  },
+  "1.5.0": {
+    "en": "fixed toggle issue in device"
   }
 }
