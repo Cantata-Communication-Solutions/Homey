@@ -19,5 +19,8 @@
   },
   "1.5.0": {
     "en": "fixed toggle issue in device"
+  },
+  "1.5.1": {
+    "en": "icon change"
   }
 }

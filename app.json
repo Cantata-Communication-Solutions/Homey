@@ -1,6 +1,6 @@
 {
   "id": "com.haptique.rs90",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "author": {
@@ -11,7 +11,7 @@
     "en": "Haptique"
   },
   "description": {
-    "en": "Haptique RS90 - True universal remote controller."
+    "en": "True universal remote controller."
   },
   "category": [
     "appliances"
