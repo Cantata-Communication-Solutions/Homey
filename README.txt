@@ -1,5 +1,8 @@
 This app connects Homey to Haptique RS90 through a standard MQTT broker.
 
+Test the app: https://homey.app/a/com.haptique.rs90/test/
+Community discussion: https://community.haptique.io/t/homey-app-for-haptique/640
+
 Setup
 1. Configure the RS90 and Homey app to use the same MQTT broker.
 2. In Homey, open Haptique app settings and enter the broker host, port and credentials.
