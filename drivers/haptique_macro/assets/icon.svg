@@ -1,19 +1,20 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-  <defs>
-    <style>
-      .cls-1 {
-        fill: none;
-        stroke: #231f20;
-        stroke-miterlimit: 10;
-        stroke-width: 40px;
-      }
-    </style>
-  </defs>
-  <polygon class="cls-1" points="607.76 137.51 392.24 137.51 284.48 230.83 392.24 324.15 607.76 324.15 715.52 230.83 607.76 137.51"/>
-  <polygon class="cls-1" points="319.63 536.3 140.26 536.3 50.58 613.97 140.26 691.63 319.63 691.63 409.31 613.97 319.63 536.3"/>
-  <polygon class="cls-1" points="859.69 534.96 678.78 534.96 588.32 613.29 678.78 691.63 859.69 691.63 950.15 613.29 859.69 534.96"/>
-  <polyline class="cls-1" points="282.62 230.83 229.94 230.83 229.94 534.96"/>
-  <polyline class="cls-1" points="715.52 230.83 769.24 230.83 769.24 534.96"/>
-  <polyline class="cls-1" points="500 230.83 570.87 230.83 440.61 230.83"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 28.3.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 960 960" style="enable-background:new 0 0 960 960;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;stroke:#000000;stroke-width:40;stroke-miterlimit:10;}
+	.st1{fill:none;stroke:#000000;stroke-width:20;stroke-miterlimit:10;}
+</style>
+<g>
+	<polygon class="st0" points="584.2,211.2 375.1,211.2 270.6,301.8 375.1,392.3 584.2,392.3 688.7,301.8 	"/>
+	<polygon class="st0" points="304.7,598.1 130.7,598.1 43.7,673.4 130.7,748.8 304.7,748.8 391.7,673.4 	"/>
+	<polygon class="st0" points="828.5,596.8 653.1,596.8 565.3,672.8 653.1,748.8 828.5,748.8 916.3,672.8 	"/>
+	<polyline class="st0" points="268.8,301.8 217.7,301.8 217.7,596.8 	"/>
+	<polyline class="st0" points="688.7,301.8 740.8,301.8 740.8,596.8 	"/>
+	<polyline class="st1" points="479.6,301.8 548.4,301.8 422,301.8 	"/>
+	<polyline class="st1" points="198.6,607.8 133.1,673.3 199.6,739.8 	"/>
+	<polyline class="st1" points="720,607 654.5,672.5 721,739 	"/>
+	<polyline class="st1" points="439.1,222.3 359.5,301.8 440.3,382.6 	"/>
+</g>
 </svg>
