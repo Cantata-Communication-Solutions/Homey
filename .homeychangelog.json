@@ -25,5 +25,8 @@
   },
   "1.6.0": {
     "en": "Adds RS90 sequence support, MQTT status synchronization, app launching, remote key events and light controls."
+  },
+  "1.5.2": {
+    "en": "Adds RS90 sequence support, MQTT status synchronization, app launching, remote key events and light controls."
   }
 }
