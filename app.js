@@ -19,11 +19,84 @@ class HaptiqueApp extends App {
       return true;
     });
 
+    const launchApp = this.homey.flow.getActionCard('launch_app');
+    launchApp.registerRunListener(async ({ device, app_id }) => {
+      const remoteId = (device.getSettings().device_id || device.getData().id || '').trim();
+      const target = app_id.trim();
+      if (!remoteId || !target || target.includes('/')) throw new Error('Enter a valid app package or name');
+      await this.ensureMqttConnected();
+      await this.publish(`Haptique/${remoteId}/app/${target}/open`, 'open');
+      return true;
+    });
+
+    const remoteAction = (cardId, build) => {
+      this.homey.flow.getActionCard(cardId).registerRunListener(async args => {
+        const remoteId = (args.device.getSettings().device_id || args.device.getData().id || '').trim();
+        if (!remoteId || remoteId.includes('/')) throw new Error('Invalid RS90 remote ID');
+        const [suffix, payload] = build(args);
+        await this.ensureMqttConnected();
+        await this.publish(`Haptique/${remoteId}/${suffix}`, payload);
+        return true;
+      });
+    };
+    remoteAction('refresh_discovery', () => ['discovery/refresh', '']);
+    remoteAction('led_on', ({ seconds }) => {
+      if (!Number.isInteger(seconds) || seconds < 0) throw new Error('Duration must be a non-negative whole number');
+      return ['ledlight/on', String(seconds)];
+    });
+    remoteAction('led_off', () => ['ledlight/off', '']);
+    remoteAction('rgb_set', ({ effect }) => {
+      const parsed = JSON.parse(effect);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Effect must be a JSON object');
+      return ['RGB/effect/set', effect];
+    });
+    remoteAction('rgb_stop', () => ['RGB/effect/stop', '']);
+
     this.homey.settings.on('set', (key) => {
         if (['mqtt_host', 'mqtt_port', 'mqtt_user', 'mqtt_pass'].includes(key)) {
             this.log('⚙️ MQTT Settings changed. Reconnecting...');
             this.connectMqtt();
         }
+    });
+  }
+
+  async ensureMqttConnected(timeoutMs = 5000) {
+    const host = this.homey.settings.get('mqtt_host');
+    if (!host) {
+      throw new Error('MQTT host is not configured in settings');
+    }
+
+    if (this.mqttClient && this.mqttClient.connected) return;
+
+    // Kick off (re)connect
+    if (!this.mqttClient) this.connectMqtt();
+
+    const client = this.mqttClient;
+    if (!client) throw new Error('MQTT Client not initialized');
+
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('MQTT Client not connected'));
+      }, timeoutMs);
+
+      const onConnect = () => {
+        cleanup();
+        resolve();
+      };
+      const onError = (err) => {
+        cleanup();
+        reject(err);
+      };
+
+      const cleanup = () => {
+        clearTimeout(timer);
+        client.off('connect', onConnect);
+        client.off('error', onError);
+      };
+
+      client.on('connect', onConnect);
+      client.on('error', onError);
     });
   }
 
@@ -52,7 +125,9 @@ class HaptiqueApp extends App {
                       this.log(`🎉 Remote ${remoteId} reports ${jsonList.length} devices.`);
 
                       jsonList.forEach(item => {
-                          const uniqueKey = `${remoteId}_${item.name}`;
+                          const deviceId = item.id || item.Id;
+                          if (!deviceId || !item.name) return;
+                          const uniqueKey = `${remoteId}_${deviceId}`;
 
                           if (!uniqueIds.has(uniqueKey)) {
                               uniqueIds.add(uniqueKey);
@@ -63,7 +138,8 @@ class HaptiqueApp extends App {
                                   
                                   // Internal Data needed for the device to work
                                   data: { 
-                                      id: item.Id,          // Internal ID (if needed)
+                                      id: uniqueKey,
+                                      deviceId: deviceId,
                                       remoteId: remoteId,   // The Haptique Remote ID
                                       deviceName: item.name // The actual name "TV"
                                   },
@@ -85,13 +161,13 @@ class HaptiqueApp extends App {
 
       // 2. Subscribe to the LIST topic on ALL remotes using wildcard +
       const listTopic = 'Haptique/+/device/list';
-      this.subscribe(listTopic, messageHandler);
+      await this.subscribe(listTopic, messageHandler);
 
       // 3. Wait 3 seconds for remotes to report
       await new Promise(resolve => setTimeout(resolve, 3000));
 
       // 4. Cleanup
-      this.unsubscribe(listTopic, messageHandler);
+      await this.unsubscribe(listTopic, messageHandler);
       
       this.log(`✅ Discovery finished. Found: ${foundDevices.length} items.`);
       return foundDevices;
@@ -99,16 +175,18 @@ class HaptiqueApp extends App {
 
   // --- SUBSCRIBE HELPER ---
   async subscribe(topic, callback) {
-      if (!this.mqttClient) return;
-      
-      // Subscribe at broker level
-      this.mqttClient.subscribe(topic);
-
-      // Store callback
-      if (!this.topicListeners.has(topic)) {
-          this.topicListeners.set(topic, []);
+      if (!this.topicListeners.has(topic)) this.topicListeners.set(topic, []);
+      const listeners = this.topicListeners.get(topic);
+      const first = listeners.length === 0;
+      listeners.push(callback);
+      if (first && this.mqttClient && this.mqttClient.connected) {
+          try {
+              await new Promise((resolve, reject) => this.mqttClient.subscribe(topic, err => err ? reject(err) : resolve()));
+          } catch (err) {
+              await this.unsubscribe(topic, callback);
+              throw err;
+          }
       }
-      this.topicListeners.get(topic).push(callback);
   }
 
   // --- UNSUBSCRIBE HELPER ---

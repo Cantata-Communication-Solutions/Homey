@@ -21,6 +21,8 @@ class MacroDevice extends Device {
         await this.addCapability('alarm_generic').catch(err => this.error('Failed to add offline status capability', err));
     }
     
+    this.updateOnlineState(false);
+
     // 1. LISTEN TO EVERYTHING (Wildcard)
     try {
       await this.updateWildcardSubscription();
@@ -31,8 +33,7 @@ class MacroDevice extends Device {
     // 2. POLL (Keep poking the device to talk)
     this.startBatteryPolling();
 
-    // 3. STATUS WATCHDOG (Online/offline)
-    this.startStatusMonitoring();
+
   }
 
   // --- REQUEST & POLLING ---
@@ -88,10 +89,15 @@ class MacroDevice extends Device {
       // Note: App router invokes callbacks as (topic, msgString)
       this.onMessageReceived = (topic, msgString) => {
           this.log(`Received on ${topic}: "${msgString}"`);
-          this.lastSeenAt = Date.now();
+
+          if (topic === `Haptique/${deviceId}/keys`) {
+              const match = /^button:(.+)$/.exec(msgString);
+              if (match) this.homey.flow.getDeviceTriggerCard('remote_key').trigger(this, { key: match[1] }).catch(err => this.error(err));
+              return;
+          }
 
           // Explicit status topic: Haptique/<id>/status with "online"/"offline"
-          if (topic.endsWith('/status')) {
+          if (topic === `Haptique/${deviceId}/status`) {
               const normalized = msgString.trim().replace(/^['"]+|['"]+$/g, '').toLowerCase();
 
               if (normalized === 'online') {
@@ -102,8 +108,26 @@ class MacroDevice extends Device {
               return;
           }
 
-          // Any traffic counts as seen; keeps watchdog happy
-          this.updateOnlineState(true);
+          const root = `Haptique/${deviceId}`;
+          if (topic === `${root}/app/list`) {
+              try {
+                  const apps = JSON.parse(msgString);
+                  if (Array.isArray(apps)) {
+                      const list = apps.filter(app => app && app.id && app.name)
+                          .map(app => `${app.name} — ${app.id}`).join('\n');
+                      this.setSettings({ installed_apps: list }).catch(err => this.error(err));
+                  }
+              } catch (err) { this.error('Invalid app list', err); }
+              return;
+          }
+          if (topic === `${root}/active_app`) {
+              this.setSettings({ active_app: msgString }).catch(err => this.error(err));
+              return;
+          }
+          if (topic === `${root}/RGB/effect/state`) {
+              this.setSettings({ rgb_state: msgString }).catch(err => this.error(err));
+              return;
+          }
 
           // 1. IGNORE NOISE: We only care if topic has "battery"
           if (!topic.includes('battery')) return;
@@ -139,23 +163,6 @@ class MacroDevice extends Device {
       if (this.currentSubscription && this.onMessageReceived) {
           await this.homey.app.unsubscribe(this.currentSubscription, this.onMessageReceived);
       }
-  }
-
-  startStatusMonitoring() {
-      if (this.statusInterval) clearInterval(this.statusInterval);
-
-      // Default to offline until we hear from the device
-      this.updateOnlineState(false);
-
-      this.statusInterval = setInterval(() => {
-          if (!this.lastSeenAt) {
-              this.updateOnlineState(false);
-              return;
-          }
-
-          const isOnline = Date.now() - this.lastSeenAt < this.OFFLINE_THRESHOLD_MS;
-          this.updateOnlineState(isOnline);
-      }, 60 * 1000); // check once a minute
   }
 
   updateOnlineState(isOnline) {

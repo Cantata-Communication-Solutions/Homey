@@ -89,6 +89,30 @@
           "hint": {
             "en": "Last fetched battery percentage."
           }
+        },
+        {
+          "id": "installed_apps",
+          "type": "textarea",
+          "label": {
+            "en": "Installed apps (name and package)"
+          },
+          "value": ""
+        },
+        {
+          "id": "active_app",
+          "type": "text",
+          "label": {
+            "en": "Last launched app package"
+          },
+          "value": ""
+        },
+        {
+          "id": "rgb_state",
+          "type": "textarea",
+          "label": {
+            "en": "RGB effect state (JSON)"
+          },
+          "value": ""
         }
       ],
       "pair": [
@@ -108,7 +132,7 @@
     {
       "id": "haptique_macro",
       "name": {
-        "en": "Macros"
+        "en": "Macros & Sequences"
       },
       "icon": "/drivers/haptique_macro/assets/icon.svg",
       "class": "button",
@@ -330,6 +354,143 @@
             },
             "hint": {
               "en": "Enter command ID (e.g., VOLUME_UP, MUTE_UNMUTE). Check device settings for full list."
+            }
+          }
+        ]
+      },
+      {
+        "id": "launch_app",
+        "title": {
+          "en": "Launch app on RS90"
+        },
+        "titleFormatted": {
+          "en": "Launch [[app_id]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          },
+          {
+            "name": "app_id",
+            "type": "text",
+            "title": {
+              "en": "App package or name"
+            },
+            "hint": {
+              "en": "Enter the package name or a unique app name from the RS90 app list."
+            }
+          }
+        ]
+      },
+      {
+        "id": "refresh_discovery",
+        "title": {
+          "en": "Refresh RS90 discovery"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          }
+        ]
+      },
+      {
+        "id": "led_on",
+        "title": {
+          "en": "Turn on RS90 light"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          },
+          {
+            "name": "seconds",
+            "type": "number",
+            "title": {
+              "en": "Duration in seconds"
+            },
+            "min": 0,
+            "step": 1
+          }
+        ],
+        "titleFormatted": {
+          "en": "Turn on RS90 light for [[seconds]] seconds"
+        }
+      },
+      {
+        "id": "led_off",
+        "title": {
+          "en": "Turn off RS90 light"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          }
+        ]
+      },
+      {
+        "id": "rgb_set",
+        "title": {
+          "en": "Set RS90 RGB effect"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          },
+          {
+            "name": "effect",
+            "type": "text",
+            "title": {
+              "en": "Effect JSON"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Set RS90 RGB effect to [[effect]]"
+        }
+      },
+      {
+        "id": "rgb_stop",
+        "title": {
+          "en": "Stop RS90 RGB effect"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "remote_key",
+        "title": {
+          "en": "An RS90 key is pressed"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=rs90"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "key",
+            "type": "string",
+            "title": {
+              "en": "Key ID"
             }
           }
         ]

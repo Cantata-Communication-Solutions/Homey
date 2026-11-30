@@ -1,38 +1,38 @@
 {
-    "id": "haptique_macro",
-    "name": {
-      "en": "Haptique Macro"
-    },
-    "icon": "/drivers/haptique_macro/assets/icon.svg",
-    "class": "button",
-    "capabilities": [
-      "onoff"
-    ],
-    "images": {
-      "large": "/drivers/haptique_macro/assets/images/large.png",
-      "small": "/drivers/haptique_macro/assets/images/small.png"
-    },
-    "mobile": {
-      "components": [
-        {
-          "id": "icon",
-          "capabilities": []
-        },
-        {
-          "id": "button",
-          "capabilities": [
-            "onoff"
-          ]
-        }
-      ]
-    },
-    "pair": [
+  "id": "haptique_macro",
+  "name": {
+    "en": "Macros & Sequences"
+  },
+  "icon": "/drivers/haptique_macro/assets/icon.svg",
+  "class": "button",
+  "capabilities": [
+    "onoff"
+  ],
+  "images": {
+    "large": "/drivers/haptique_macro/assets/images/large.png",
+    "small": "/drivers/haptique_macro/assets/images/small.png"
+  },
+  "mobile": {
+    "components": [
       {
-        "id": "list_devices",
-        "template": "list_devices",
-        "navigation": {
-          "next": "add_devices"
-        }
+        "id": "icon",
+        "capabilities": []
+      },
+      {
+        "id": "toggle",
+        "capabilities": [
+          "onoff"
+        ]
       }
     ]
-  }
+  },
+  "pair": [
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    }
+  ]
+}

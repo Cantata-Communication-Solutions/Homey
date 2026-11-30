@@ -5,21 +5,6 @@ class HaptiqueDevice extends Device {
   async onInit() {
     this.log(`🚀 DYNAMIC DRIVER: ${this.getName()}`);
 
-    const remoteId = this.getData().remoteId;
-    const deviceName = this.getSettings().device_name;
-
-    // Fetch commands from MQTT
-    const commands = await this.fetchCommands(remoteId, deviceName);
-
-    // Add capabilities for each command
-    // Use command_picker to dynamically set values
-    const pickerValues = commands.map(cmd => ({ id: cmd.id, title: cmd.name }));
-    await this.setCapabilityOptions('command_picker', { values: pickerValues });
-
-    // Set fetched commands in settings for user reference
-    const commandsList = commands.map(cmd => cmd.id).join('\n');
-    await this.setSettings({ fetched_commands: commandsList });
-
     this.registerCapabilityListener('command_picker', async (value) => {
       this.log(`🔘 Command selected: ${value}`);
       await this.triggerCommand(value);
@@ -50,6 +35,32 @@ class HaptiqueDevice extends Device {
         await this.triggerCommand("POWER");
       });
     }
+    this.refreshCommands();
+  }
+
+  async refreshCommands() {
+    if (this.refreshingCommands) return;
+    this.refreshingCommands = true;
+    try {
+      await this.homey.app.ensureMqttConnected();
+      const commands = await this.fetchCommands(this.getData().remoteId, this.getSettings().device_name);
+      if (!Array.isArray(commands)) throw new Error('Invalid command list');
+      await this.setCapabilityOptions('command_picker', { values: commands.map(cmd => ({ id: cmd.id, title: cmd.name })) });
+      await this.setSettings({ fetched_commands: commands.map(cmd => cmd.id).join('\n') });
+      await this.setAvailable();
+      if (this.refreshTimer) clearInterval(this.refreshTimer);
+      this.refreshTimer = null;
+    } catch (err) {
+      this.error('Could not refresh commands:', err.message);
+      if (!this.refreshTimer) this.refreshTimer = setInterval(() => this.refreshCommands(), 60000);
+      await this.setUnavailable('Waiting for MQTT device commands');
+    } finally {
+      this.refreshingCommands = false;
+    }
+  }
+
+  async onDeleted() {
+    if (this.refreshTimer) clearInterval(this.refreshTimer);
   }
 
   async fetchCommands(remoteId, deviceName) {
@@ -85,9 +96,15 @@ class HaptiqueDevice extends Device {
         }
       };
 
-      this.homey.app.subscribe(responseTopic, handler);
-      this.homey.app.mqttClient.publish(requestTopic, '', { qos: 1, retain: false });
-      this.log(`📤 Published empty payload to ${requestTopic}`);
+      this.homey.app.subscribe(responseTopic, handler)
+        .then(() => this.homey.app.publish(requestTopic, ''))
+        .catch(err => {
+          if (!resolved) {
+            resolved = true;
+            this.homey.app.unsubscribe(responseTopic, handler);
+            reject(err);
+          }
+        });
 
       // Timeout after 10 seconds
       setTimeout(() => {
@@ -105,22 +122,13 @@ class HaptiqueDevice extends Device {
   async triggerCommand(cmdId) {
       const remoteId = this.getData().remoteId;
       const deviceName = this.getSettings().device_name;
-      const topic = `Haptique/${remoteId}/device/${deviceName}/trigger`;
+      const deviceId = this.getData().deviceId;
+      const topic = `Haptique/${remoteId}/device/${deviceId || deviceName}/trigger`;
       
       this.log(`🚀 SENDING: [${cmdId}]`);
 
-      if (!this.homey.app.mqttClient || !this.homey.app.mqttClient.connected) {
-          return this.error('❌ MQTT Client Not Connected');
-      }
-
-      try {
-          this.homey.app.mqttClient.publish(topic, cmdId, { qos: 0, retain: false }, (err) => {
-              if (err) this.error('❌ Publish Error:', err);
-              // else this.log('✅ Sent');
-          });
-      } catch (err) {
-          this.error('❌ CRASH:', err);
-      }
+      await this.homey.app.ensureMqttConnected();
+      await this.homey.app.publish(topic, String(cmdId));
   }
 }
 
